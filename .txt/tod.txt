@@ -1,0 +1,14 @@
+Developer: Aditya Choudhary
+Client Name:
+Upwork Id:
+
+Project - Multi-vendor B2B marketplace
+
+Task:  – 
+- Understand the B2B Marketplace project requirements and its core functionalities.
+- Identified the three main user roles: Admin, Seller, and Buyer.
+- Planned the workflow, including authentication, seller approval, product management, and buyer enquiries.
+- Prepared the project roadmap and blueprint using Laravel, PHP, MySQL, and Bootstrap.
+
+Billing hours: Offline (Need Project)
+
