@@ -12,3 +12,25 @@ Task:  –
 
 Billing hours: Offline (Need Project)
 
+
+
+Project Progress – B2B Marketplace
+
+1. Created a Laravel project and connected it to the GitHub repository.
+2. Configured the MySQL database and established the database connection.
+3. Designed the database structure and planned the ER diagram.
+4. Created and migrated 8 tables: Users, Companies, Categories, Products, Product Images, Enquiries, Enquiry Responses, and Favourites.
+5. Created  Eloquent models and configured their relationships.
+6. Implemented database seeders for the initial admin account and product categories.
+7. Started developing the authentication module using Laravel's built-in features, without external authentication libraries.
+8. Created authentication controllers and started implementing the login functionality.
+
+
+Project Progress – B2B Marketplace
+
+1 Understood the B2B Marketplace project requirements and its core functionalities.
+2. Configured the MySQL database and established the database connection.
+3. Designed the database structure and planned the ER diagram.
+4. Created  Eloquent models and configured their relationships.
+5. Implemented database seeders for the initial admin account and product categories.
+        

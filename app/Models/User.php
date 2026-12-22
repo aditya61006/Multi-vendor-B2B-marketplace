@@ -7,7 +7,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -46,4 +47,23 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-}
+
+    public function company(): HasOne
+    {
+        return $this->hasOne(Company::class);
+    }
+
+    public function enquiries(): HasMany
+    {
+        return $this->hasMany(Enquiry::class, 'buyer_id');
+    }
+
+    public function enquiryResponses(): HasMany
+    {
+        return $this->hasMany(EnquiryResponse::class, 'seller_id');
+    }
+    public function favourites(): HasMany
+    {
+        return $this->hasMany(Favourite::class, 'buyer_id');
+    }
+}   
