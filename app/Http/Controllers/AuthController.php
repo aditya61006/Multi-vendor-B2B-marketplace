@@ -30,8 +30,7 @@ class AuthController extends Controller
                 ]);
             }
 
-            return redirect()->intended('/');
-        }
+            return redirect()->intended(route('dashboard'));        }
 
         return back()->withErrors([
             'email' => 'Invalid email or password.',
