@@ -8,7 +8,7 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
-class ProductController extends Controller
+class ProductController extends Controller  
 {
     public function index()
     {
@@ -78,4 +78,76 @@ class ProductController extends Controller
             ->route('seller.products.index')
             ->with('success', 'Product submitted for admin approval.');
     }
+
+    public function edit(Product $product)
+    {
+        $company = auth()->user()->company;
+
+        abort_unless(
+            $company && $product->company_id === $company->id,
+            403,
+            'You cannot edit this product.'
+        );
+
+        $categories = Category::where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('seller.products.edit', compact('product', 'categories'));
+    }
+
+    public function update(Request $request, Product $product)
+    {
+        $company = auth()->user()->company;
+
+        abort_unless(
+            $company && $product->company_id === $company->id,
+            403,
+            'You cannot update this product.'
+        );
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'category_id' => ['required', 'exists:categories,id'],
+            'description' => ['nullable', 'string'],
+            'price' => ['nullable', 'numeric', 'min:0'],
+            'moq' => ['required', 'numeric', 'min:0.01'],
+            'unit' => ['required', 'string', 'max:50'],
+        ]);
+
+        $category = Category::where('id', $validated['category_id'])
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        $product->update([
+            'name' => $validated['name'],
+            'slug' => Str::slug($validated['name']) . '-' . Str::random(5),
+            'category_id' => $category->id,
+            'description' => $validated['description'] ?? null,
+            'price' => $validated['price'] ?? null,
+            'moq' => $validated['moq'],
+            'unit' => $validated['unit'],
+            'status' => 'pending',
+        ]);
+
+        return redirect()->route('seller.products.index')
+            ->with('success', 'Product updated and submitted for approval.');
+    }
+
+    public function destroy(Product $product)
+    {
+        $company = auth()->user()->company;
+
+        abort_unless(
+            $company && $product->company_id === $company->id,
+            403,
+            'You cannot delete this product.'
+        );
+
+        $product->delete();
+
+        return redirect()->route('seller.products.index')
+            ->with('success', 'Product deleted successfully.');
+    }
+    
 }

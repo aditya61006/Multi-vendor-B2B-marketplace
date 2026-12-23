@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\SellerController;
 use Illuminate\Support\Facades\Route;
@@ -7,7 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\Seller\ProductController;
-
+use App\Http\Controllers\Buyer\ProductController as BuyerProductController;
 // Homepage
 Route::get('/', function () {
     return view('welcome');
@@ -77,7 +77,12 @@ Route::middleware(['auth'])->group(function () {
 
         Route::patch('/sellers/{company}/status', [SellerController::class, 'updateStatus'])
             ->name('sellers.updateStatus');
-        
+
+        Route::get('/products', [AdminProductController::class, 'index'])
+            ->name('products.index');
+
+        Route::patch('/products/{product}/status', [AdminProductController::class, 'updateStatus'])
+            ->name('products.updateStatus');
        
     });
 
@@ -92,5 +97,25 @@ Route::middleware(['auth'])->group(function () {
 
         Route::post('/products', [ProductController::class, 'store'])
             ->name('products.store');
+            
+        Route::get('/products/{product}/edit', [ProductController::class, 'edit'])
+            ->name('products.edit');
+
+        Route::put('/products/{product}', [ProductController::class, 'update'])
+            ->name('products.update');
+
+        Route::delete('/products/{product}', [ProductController::class, 'destroy'])
+            ->name('products.destroy');
+    });
+
+    Route::middleware('role:buyer')->prefix('buyer')->name('buyer.')->group(function () {
+
+        Route::get('/products', [BuyerProductController::class, 'index'])
+            ->name('products.index');
+
+        Route::get('/products/{product}', [BuyerProductController::class, 'show'])
+            ->name('products.show');
+            
+
     });
 });

@@ -4,4 +4,7 @@
 <form action="{{ route('logout') }}" method="POST">
     @csrf
     <button type="submit">Logout</button>
+    <a href="{{ route('buyer.products.index') }}">
+        Browse Products
+    </a>
 </form>

@@ -27,6 +27,20 @@
             <p>Price: {{ $product->price ?? 'Negotiable' }}</p>
             <p>MOQ: {{ $product->moq }} {{ $product->unit }}</p>
             <p>Status: {{ ucfirst($product->status) }}</p>
+            <a href="{{ route('seller.products.edit', $product->id) }}">
+                Edit
+            </a>
+
+            <form method="POST" action="{{ route('seller.products.destroy', $product->id) }}" style="display:inline;">
+
+                @csrf
+                @method('DELETE')
+
+                <button type="submit" onclick="return confirm('Are you sure you want to delete this product?')">
+                    Delete
+                </button>
+
+            </form>
         </div>
 
     @empty
