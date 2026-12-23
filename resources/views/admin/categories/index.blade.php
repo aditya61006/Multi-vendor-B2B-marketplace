@@ -46,11 +46,40 @@
     @endif
 
 <h2>Existing Categories</h2>
+@if ($errors->any())
+    @foreach ($errors->all() as $error)
+        <p style="color:red;">{{ $error }}</p>
+    @endforeach
+@endif
 
 @foreach ($categories as $category)
     <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
 
         <strong>{{ $category->name }}</strong>
+        <h3>Edit Category</h3>
+
+        <form method="POST" action="{{ route('admin.categories.update', $category->id) }}">
+            @csrf
+            @method('PUT')
+
+            <input type="text" name="name" value="{{ $category->name }}" required>
+
+            <select name="parent_id">
+                <option value="">Main Category</option>
+
+                @foreach ($parentCategories as $parent)
+                    @if ($parent->id != $category->id)
+                        <option value="{{ $parent->id }}" {{ $category->parent_id == $parent->id ? 'selected' : '' }}>
+                            {{ $parent->name }}
+                        </option>
+                    @endif
+                @endforeach
+            </select>
+
+            <textarea name="description">{{ $category->description }}</textarea>
+
+            <button type="submit">Update Category</button>
+        </form>
 
         @if ($category->parent)
             — Parent: {{ $category->parent->name }}

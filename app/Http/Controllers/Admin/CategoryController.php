@@ -62,7 +62,7 @@ class CategoryController extends Controller
 
         $category->update([
             'name' => $validated['name'],
-            'slug' => Str::slug($validated['name']) . '-' . Str::random(5),
+            'slug' => Str::slug($validated['name']).'-'.Str::random(5),
             'parent_id' => $validated['parent_id'] ?? null,
             'description' => $validated['description'] ?? null,
         ]);
@@ -94,5 +94,5 @@ class CategoryController extends Controller
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Category status updated successfully.');
-    }           
+    }
 }

@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\SellerController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\Seller\ProductController;
 
 // Homepage
 Route::get('/', function () {
@@ -68,5 +70,27 @@ Route::middleware(['auth'])->group(function () {
 
         Route::patch('/categories/{category}/toggle', [CategoryController::class, 'toggleStatus'])
             ->name('categories.toggle');
+
+
+        Route::get('/sellers', [SellerController::class, 'index'])
+            ->name('sellers.index');
+
+        Route::patch('/sellers/{company}/status', [SellerController::class, 'updateStatus'])
+            ->name('sellers.updateStatus');
+        
+       
+    });
+
+
+
+    Route::middleware('role:seller')->prefix('seller')->name('seller.')->group(function () {
+        Route::get('/products', [ProductController::class, 'index'])
+            ->name('products.index');
+
+        Route::get('/products/create', [ProductController::class, 'create'])
+            ->name('products.create');
+
+        Route::post('/products', [ProductController::class, 'store'])
+            ->name('products.store');
     });
 });
