@@ -21,7 +21,14 @@
 
     @forelse($products as $product)
 
+
         <div style="border: 1px solid #ccc; padding: 15px; margin: 10px;">
+                <div>
+
+                    @foreach($product->images as $image)
+                        <img src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $product->name }}" width="100" style="margin: 5px;">
+                    @endforeach
+                </div>
             <h3>{{ $product->name }}</h3>
 
             <p>Price: {{ $product->price ?? 'Negotiable' }}</p>

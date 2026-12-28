@@ -7,4 +7,9 @@
     <a href="{{ route('buyer.products.index') }}">
         Browse Products
     </a>
+    <p>
+        <a href="{{ route('buyer.enquiries.index') }}">
+            My Enquiry History
+        </a>
+    </p>
 </form>

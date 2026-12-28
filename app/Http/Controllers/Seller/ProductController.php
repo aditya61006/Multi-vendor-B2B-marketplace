@@ -7,6 +7,8 @@ use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Models\ProductImage;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller  
 {
@@ -38,7 +40,7 @@ class ProductController extends Controller
         return view('seller.products.create', compact('categories'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request) 
     {
         $company = auth()->user()->company;
 
@@ -55,13 +57,15 @@ class ProductController extends Controller
             'price' => ['nullable', 'numeric', 'min:0'],
             'moq' => ['required', 'numeric', 'min:0.01'],
             'unit' => ['required', 'string', 'max:50'],
+            'images' => ['nullable', 'array', 'max:5'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $category = Category::where('id', $validated['category_id'])
             ->where('is_active', true)
             ->firstOrFail();
 
-        $company->products()->create([
+        $product = $company->products()->create([
             'category_id' => $category->id,
             'name' => $validated['name'],
             'slug' => Str::slug($validated['name']) . '-' . Str::random(5),
@@ -73,6 +77,14 @@ class ProductController extends Controller
             'status' => 'pending',
             'is_available' => true,
         ]);
+        
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $index => $image) {
+                $path = $image->store('products', 'public');
+
+                $product->images()->create(['image_path' => $path,'is_primary' => $index === 0,'sort_order' => $index]);
+            }
+        }
 
         return redirect()
             ->route('seller.products.index')
@@ -149,5 +161,5 @@ class ProductController extends Controller
         return redirect()->route('seller.products.index')
             ->with('success', 'Product deleted successfully.');
     }
-    
+
 }

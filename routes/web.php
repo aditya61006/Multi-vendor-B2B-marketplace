@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\SellerController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Seller\EnquiryController as SellerEnquiryController;
+use App\Http\Controllers\Buyer\EnquiryController as BuyerEnquiryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\Seller\ProductController;
@@ -62,33 +64,26 @@ Route::middleware(['auth'])->group(function () {
 
 
 
-        Route::put('/categories/{category}', [CategoryController::class, 'update'])
-            ->name('categories.update');
+            Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
 
-        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
-            ->name('categories.destroy');
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+        
+        Route::patch('/categories/{category}/toggle', [CategoryController::class, 'toggleStatus'])->name('categories.toggle');
 
-        Route::patch('/categories/{category}/toggle', [CategoryController::class, 'toggleStatus'])
-            ->name('categories.toggle');
+        Route::get('/sellers', [SellerController::class, 'index'])->name('sellers.index');
 
+        Route::patch('/sellers/{company}/status', [SellerController::class, 'updateStatus'])->name('sellers.updateStatus');
 
-        Route::get('/sellers', [SellerController::class, 'index'])
-            ->name('sellers.index');
+        Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
 
-        Route::patch('/sellers/{company}/status', [SellerController::class, 'updateStatus'])
-            ->name('sellers.updateStatus');
-
-        Route::get('/products', [AdminProductController::class, 'index'])
-            ->name('products.index');
-
-        Route::patch('/products/{product}/status', [AdminProductController::class, 'updateStatus'])
-            ->name('products.updateStatus');
+        Route::patch('/products/{product}/status', [AdminProductController::class, 'updateStatus'])->name('products.updateStatus');
        
     });
 
 
 
     Route::middleware('role:seller')->prefix('seller')->name('seller.')->group(function () {
+
         Route::get('/products', [ProductController::class, 'index'])
             ->name('products.index');
 
@@ -106,16 +101,23 @@ Route::middleware(['auth'])->group(function () {
 
         Route::delete('/products/{product}', [ProductController::class, 'destroy'])
             ->name('products.destroy');
+
+        Route::get('/enquiries', [SellerController::class, 'index'])
+            ->name('enquiries.index');
+
+        Route::post('/enquiries/{enquiry}/respond', [SellerEnquiryController::class, 'respond'])
+            ->name('enquiries.respond');
     });
 
     Route::middleware('role:buyer')->prefix('buyer')->name('buyer.')->group(function () {
 
-        Route::get('/products', [BuyerProductController::class, 'index'])
-            ->name('products.index');
+        
+        Route::get('/products', [BuyerProductController::class, 'index'])->name('products.index');
 
-        Route::get('/products/{product}', [BuyerProductController::class, 'show'])
-            ->name('products.show');
-            
+        Route::get('/products/{product}', [BuyerProductController::class, 'show'])->name('products.show');
 
+        Route::post('/products/{product}/enquiry', [BuyerEnquiryController::class, 'store'])->name('products.enquiry');
+
+        Route::get('/enquiries', [BuyerEnquiryController::class, 'index'])->name('enquiries.index');
     });
 });

@@ -13,9 +13,8 @@
 
     <hr>
 
-    <form method="POST" action="{{ route('seller.products.store') }}">
-        @csrf
-
+<form method="POST" action="{{ route('seller.products.store') }}" enctype="multipart/form-data">
+ @csrf
         <div>
             <label>Product Name</label><br>
             <input type="text" name="name" value="{{ old('name') }}" required>
@@ -82,6 +81,11 @@
         </div>
 
         <br>
+        <div>
+            <label for="images">Upload Product Images</label>
+            <input type="file" name="images[]" id="images" multiple accept=".jpg,.jpeg,.png,.webp">
+            <small>You can upload up to 5 images (maximum 2 MB each).</small>
+        </div>
 
         <button type="submit">Submit Product</button>
 
