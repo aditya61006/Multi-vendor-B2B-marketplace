@@ -38,33 +38,24 @@ Route::middleware('guest')->group(function () {
 // Authenticated routes
 Route::middleware(['auth'])->group(function () {
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/admin/dashboard', [DashboardController::class, 'index'])
-        ->middleware('role:admin');
+    Route::get('/admin/dashboard', [DashboardController::class, 'index'])->middleware('role:admin');
 
-    Route::get('/seller/dashboard', [DashboardController::class, 'index'])
-        ->middleware('role:seller');
+    Route::get('/seller/dashboard', [DashboardController::class, 'index'])->middleware('role:seller');
 
-    Route::get('/buyer/dashboard', [DashboardController::class, 'index'])
-        ->middleware('role:buyer');
+    Route::get('/buyer/dashboard', [DashboardController::class, 'index'])->middleware('role:buyer');
 
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
-
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/categories', [CategoryController::class, 'index'])
-            ->name('categories.index');
 
-        Route::post('/categories', [CategoryController::class, 'store'])
-            ->name('categories.store');
+        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 
+        Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
 
-
-            Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
 
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
         
@@ -79,8 +70,6 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/products/{product}/status', [AdminProductController::class, 'updateStatus'])->name('products.updateStatus');
        
     });
-
-
 
     Route::middleware('role:seller')->prefix('seller')->name('seller.')->group(function () {
 
