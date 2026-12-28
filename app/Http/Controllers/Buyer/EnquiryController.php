@@ -43,7 +43,7 @@ class EnquiryController extends Controller
     }
     public function index()
     {
-        $enquiries = \App\Models\Enquiry::with([
+        $enquiries = Enquiry::with([
             'product.company',
             'responses.seller'
         ])
