@@ -6,6 +6,9 @@
 </head>
 
 <body>
+    @if(session('success'))
+        <p style="color: green;">{{ session('success') }}</p>
+    @endif  
 
     <h1>{{ $product->name }}</h1>
 
@@ -31,6 +34,11 @@
     <p><strong>Minimum Order Quantity:</strong>
         {{ $product->moq }} {{ $product->unit }}
     </p>
+
+    <form method="POST" action="{{ route('buyer.favourites.store', $product->id) }}">
+        @csrf
+        <button type="submit">Add to Favourites</button>
+    </form>
 
     <hr>
 
@@ -60,9 +68,7 @@
     
     <h2>Send Product Enquiry</h2>
     
-    @if(session('success'))
-        <p style="color: green;">{{ session('success') }}</p>
-    @endif
+    
     
     @if($errors->any())
         <ul style="color: red;">

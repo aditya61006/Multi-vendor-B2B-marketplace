@@ -57,7 +57,7 @@ class ProductController extends Controller
             'price' => ['nullable', 'numeric', 'min:0'],
             'moq' => ['required', 'numeric', 'min:0.01'],
             'unit' => ['required', 'string', 'max:50'],
-            'images' => ['nullable', 'array', 'max:5'],
+            'images' => ['nullable', 'array'],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 

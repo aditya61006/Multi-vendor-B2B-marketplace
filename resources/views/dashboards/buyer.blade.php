@@ -12,4 +12,9 @@
             My Enquiry History
         </a>
     </p>
+    <p>
+        <a href="{{ route('buyer.favourites.index') }}">
+            My Favourite Products
+        </a>
+    </p>
 </form>
