@@ -32,7 +32,7 @@ class EnquiryController extends Controller
         ]);
 
         $enquiry->responses()->create([
-            'seller_id' => auth()->id(),
+            'seller_id' => auth()->id(),    
             'response' => $validated['response'],
         ]);
 

@@ -99,7 +99,6 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware('role:buyer')->prefix('buyer')->name('buyer.')->group(function () {
-
         
         Route::get('/products', [BuyerProductController::class, 'index'])->name('products.index');
 

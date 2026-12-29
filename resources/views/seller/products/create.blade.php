@@ -49,7 +49,11 @@
             <label>Description</label><br>
             <textarea name="description">{{ old('description') }}</textarea>
         </div>
-
+        <br>
+        <div>
+            <label>Product Images</label>
+            <input type="file" name="images[]" multiple accept=".jpg,.jpeg,.png,.webp">
+        </div>
         <br>
 
         <div>

@@ -41,7 +41,7 @@
                     <h3>{{ $product->name }}</h3>
 
                     <p>Category: {{ $product->category->name }}</p>
-
+                    
                     <p>Seller: {{ $product->company->company_name }}</p>
 
                     <p>Price: {{ $product->price ?? 'Negotiable' }}</p>

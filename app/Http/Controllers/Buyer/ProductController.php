@@ -18,12 +18,10 @@ class ProductController extends Controller
                 $query->where('approval_status', 'approved');
             });
 
-        // Search by product name
         if ($request->filled('search')) {
             $query->where('name', 'LIKE', '%' . $request->search . '%');
         }
 
-        // Filter by category
         if ($request->filled('category')) {
             $query->where('category_id', $request->category);
         }
