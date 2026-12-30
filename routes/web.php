@@ -13,6 +13,9 @@ use App\Http\Controllers\Seller\ProductController;
 use App\Http\Controllers\Buyer\ProductController as BuyerProductController;
 use App\Http\Controllers\Admin\EnquiryController as AdminEnquiryController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
+
 // Homepage
 Route::get('/', function () {
     return view('welcome');
