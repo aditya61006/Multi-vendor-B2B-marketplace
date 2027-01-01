@@ -1,58 +1,99 @@
-<!DOCTYPE html>
-<html>
+@extends('layouts.app')
 
-<head>
-    <title>My Enquiries</title>
-</head>
+@section('title', 'My Enquiries')
 
-<body>
+@section('content')
 
-    <h1>My Enquiry History</h1>
 
-    @forelse($enquiries as $enquiry)
+    <div class="container enquiry-page">
 
-        <div style="border:1px solid #ccc; padding:15px; margin-bottom:15px;">
-
-            <h3>{{ $enquiry->product->name }}</h3>
-
-            <p><strong>Seller:</strong>
-                {{ $enquiry->product->company->company_name }}
-            </p>
-
-            <p><strong>Quantity:</strong>
-                {{ $enquiry->quantity }} {{ $enquiry->unit }}
-            </p>
-
-            <p><strong>Your Message:</strong> {{ $enquiry->message }}</p>
-
-            <p><strong>Status:</strong> {{ ucfirst($enquiry->status) }}</p>
-
-            <h4>Seller Responses</h4>
-
-            @forelse($enquiry->responses as $response)
-
-                <div style="background:#f2f2f2; padding:10px; margin:5px;">
-                    <p>{{ $response->response }}</p>
-                    <small>
-                        Replied by {{ $response->seller->name }}
-                        on {{ $response->created_at->format('d M Y') }}
-                    </small>
-                </div>
-
-            @empty
-                <p>No response from seller yet.</p>
-            @endforelse
-
+        <div class="enquiry-heading">
+            <h1>My Enquiries</h1>
+            <p>Track your product enquiries and seller responses.</p>
         </div>
 
-    @empty
+        @forelse($enquiries as $enquiry)
 
-        <p>You have not sent any enquiries yet.</p>
+            <div class="enquiry-card">
 
-    @endforelse
+                <div class="enquiry-card-header">
+                    <h2>{{ $enquiry->product->name }}</h2>
 
-    {{ $enquiries->links() }}
+                    <span class="status-badge status-{{ $enquiry->status }}">
+                        {{ ucfirst($enquiry->status) }}
+                    </span>
+                </div>
 
-</body>
+                <div class="enquiry-details">
 
-</html>
+                    <p>
+                        <strong>Seller:</strong>
+                        {{ $enquiry->product->company->company_name }}
+                    </p>
+
+                    <p>
+                        <strong>Quantity:</strong>
+                        {{ $enquiry->quantity }} {{ $enquiry->unit }}
+                    </p>
+
+                    <p>
+                        <strong>Your Message:</strong>
+                        {{ $enquiry->message }}
+                    </p>
+
+                    <p>
+                        <strong>Enquiry Date:</strong>
+                        {{ $enquiry->created_at->format('d M Y') }}
+                    </p>
+
+                </div>
+
+                <div class="seller-responses">
+
+                    <h3>Seller Responses</h3>
+
+                    @forelse($enquiry->responses as $response)
+
+                        <div class="response-card">
+
+                            <p>{{ $response->response }}</p>
+
+                            <small>
+                                Replied by {{ $response->seller->name }}
+                                on {{ $response->created_at->format('d M Y') }}
+                            </small>
+
+                        </div>
+
+                    @empty
+
+                        <p class="no-response">
+                            No response from seller yet.
+                        </p>
+
+                    @endforelse
+
+                </div>
+
+            </div>
+
+        @empty
+
+            <div class="empty-enquiries">
+                <h3>No enquiries yet</h3>
+                <p>You haven't sent any product enquiries.</p>
+
+                <a href="{{ route('buyer.products.index') }}" class="primary-btn">
+                    Browse Products
+                </a>
+            </div>
+
+        @endforelse
+
+        <div class="pagination-wrapper">
+            {{ $enquiries->links() }}
+        </div>
+
+    </div>
+
+@endsection

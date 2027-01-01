@@ -1,67 +1,88 @@
-<!DOCTYPE html>
-<html>
+@extends('layouts.app')
 
-<head>
-    <title>Browse Products</title>
-</head>
+@section('title', 'Explore Products')
 
-<body>
+@section('content')
 
-    <h1>Browse Products</h1>
-<form method="GET" action="{{ route('buyer.products.index') }}">
+    <section class="listing-hero">
+        <div class="container">
+            <h1>Explore Products</h1>
+            <p>Find quality products from trusted suppliers.</p>
 
-    <input type="text" name="search" placeholder="Search products..." value="{{ request('search') }}">
+            <form method="GET" action="{{ route('buyer.products.index') }}" class="search-box">
 
-    <select name="category">
-        <option value="">All Categories</option>
+                <input type="text" name="search" value="{{ request('search') }}"
+                    placeholder="Search products or suppliers...">
 
-        @foreach($categories as $category)
-            <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
-                {{ $category->name }}
-            </option>
-        @endforeach
-    </select>
+                <button type="submit">Search</button>
+            </form>
+        </div>
+    </section>
 
-    <button type="submit">Search</button>
+    <section class="section container">
 
-    <a href="{{ route('buyer.products.index') }}">Clear</a>
+        <h2 class="section-title">Available Products</h2>
 
-</form>
-<p>
-    Showing {{ $products->count() }} products
-    out of {{ $products->total() }} results.
-</p>
-<hr>
-    @forelse($products as $product)
+        <div class="filter-section">
+            <form method="GET" action="{{ route('buyer.products.index') }}">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search products">
 
-                <div style="border:1px solid #ccc; padding:15px; margin:10px;">
-        @foreach($product->images as $image)
-            <img src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $product->name }}" width="100" style="margin: 5px;">
-        @endforeach
+                <select name="category">
+                    <option value="">All Categories</option>
+
+                    @foreach($categories as $category)
+                        <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                            {{ $category->name }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <button type="submit" class="primary-btn">Apply Filter</button>
+            </form>
+        </div>
+
+        <div class="product-grid">
+
+            @forelse($products as $product)
+
+                <div class="product-card">
+
+                    @if($product->images->isNotEmpty())
+                        <img src="{{ asset('storage/' . $product->images->first()->image_path) }}" alt="{{ $product->name }}">
+                    @else
+                        <div class="product-placeholder">
+                            No Image Available
+                        </div>
+                    @endif
+
                     <h3>{{ $product->name }}</h3>
 
-                    <p>Category: {{ $product->category->name }}</p>
-                    
-                    <p>Seller: {{ $product->company->company_name }}</p>
+                    <p>{{ $product->category->name ?? 'General' }}</p>
 
-                    <p>Price: {{ $product->price ?? 'Negotiable' }}</p>
+                    <p class="product-price">
+                        {{ $product->price ? '₹' . number_format($product->price, 2) : 'Price on Request' }}
+                    </p>
 
-                    <p>MOQ: {{ $product->moq }} {{ $product->unit }}</p>
+                    <p>Supplier: {{ $product->company->company_name }}</p>
 
-                    <a href="{{ route('buyer.products.show', $product->id) }}">
+                    <a href="{{ route('buyer.products.show', $product->id) }}" class="primary-btn">
                         View Details
                     </a>
 
                 </div>
 
-    @empty
-        <p>No products available currently.</p>
-    @endforelse
+            @empty
 
-    {{ $products->links() }}
+                <p>No products found. Try another search.</p>
 
-</body>
+            @endforelse
 
-</html>
+        </div>
 
+        <div class="pagination-wrapper">
+            {{ $products->withQueryString()->links() }}
+        </div>
 
+    </section>
+
+@endsection

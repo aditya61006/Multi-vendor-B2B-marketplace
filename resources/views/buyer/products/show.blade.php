@@ -1,127 +1,147 @@
-<!DOCTYPE html>
-<html>
+@extends('layouts.app')
 
-<head>
-    <title>{{ $product->name }}</title>
-</head>
+@section('title', $product->name)
 
-<body>
-    @if(session('success'))
-        <p style="color: green;">{{ session('success') }}</p>
-    @endif  
+@section('content')
 
-    <h1>{{ $product->name }}</h1>
+    <div class="container product-detail-page">
 
-    <h3>Product Information</h3>
+        @if(session('success'))
+            <div class="success-message">
+                {{ session('success') }}
+            </div>
+        @endif
 
-    <p><strong>Category:</strong> {{ $product->category->name }}</p>
+        <div class="product-detail-grid">
 
-    <p><strong>Description:</strong>
-        {{ $product->description ?? 'No description available.' }}
-    </p>
-    <h3>Product Images</h3>
-    
-    @forelse($product->images as $image)
-<img src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $product->name }}" width="200" style="margin: 10px;">
-    @empty
-    <p>No product images available.</p>
-@endforelse
-    
-    <p><strong>Price:</strong>
-        {{ $product->price ? '₹' . $product->price : 'Negotiable' }}
-    </p>
+            <div class="product-detail-card">
 
-    <p><strong>Minimum Order Quantity:</strong>
-        {{ $product->moq }} {{ $product->unit }}
-    </p>
+                <h1>{{ $product->name }}</h1>
 
-    <form method="POST" action="{{ route('buyer.favourites.store', $product->id) }}">
-        @csrf
-        <button type="submit">Add to Favourites</button>
-    </form>
+                <p class="product-category">
+                    Category: {{ $product->category->name }}
+                </p>
 
-    <hr>
+                <div class="product-gallery">
+                    @forelse($product->images as $image)
+                        <img src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $product->name }}">
+                    @empty
+                        <p>No product images available.</p>
+                    @endforelse
+                </div>
 
-    <h3>Supplier Information</h3>
+                <div class="product-information">
+                    <h2>Product Information</h2>
 
-    <p><strong>Company:</strong>
-        {{ $product->company->company_name }}
-    </p>
+                    <p>
+                        {{ $product->description ?? 'No description available.' }}
+                    </p>
 
-    <p><strong>Supplier Name:</strong>
-        {{ $product->company->user->name }}
-    </p>
+                    <div class="product-detail-info">
+                        <div>
+                            <span>Price</span>
+                            <strong>
+                                {{ $product->price ? '₹' . $product->price : 'Negotiable' }}
+                            </strong>
+                        </div>
 
-    <p><strong>Email:</strong>
-        {{ $product->company->email }}
-    </p>
+                        <div>
+                            <span>Minimum Order Quantity</span>
+                            <strong>{{ $product->moq }} {{ $product->unit }}</strong>
+                        </div>
+                    </div>
+                </div>
 
-    <p><strong>Phone:</strong>
-        {{ $product->company->phone ?? 'Not provided' }}
-    </p>
+                <form method="POST" action="{{ route('buyer.favourites.store', $product->id) }}">
+                    @csrf
+                    <button type="submit" class="secondary-btn">
+                        ♥ Add to Favourites
+                    </button>
+                </form>
 
-    <p><strong>Address:</strong>
-        {{ $product->company->address ?? 'Not provided' }}
-    </p>
+            </div>
 
-    <hr>
-    
-    <h2>Send Product Enquiry</h2>
-    
-    
-    
-    @if($errors->any())
-        <ul style="color: red;">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    @endif
-    
-    <form method="POST" action="{{ route('buyer.products.enquiry', $product->id) }}">
-        @csrf
-    
-        <p>
-            <label>Quantity</label><br>
-            <input type="number" name="quantity" step="0.01" min="0.01" required>
-        </p>
-    
-        <p>
-            <label>Unit</label><br>
-            <input type="text" name="unit" placeholder="Pieces, Kg, Tons" required>
-        </p>
-    
-        <p>
-            <label>Message</label><br>
-            <textarea name="message" required></textarea>
-        </p>
-    
-        <p>
-            <label>Your Name</label><br>
-            <input type="text" name="contact_name" value="{{ auth()->user()->name }}" required>
-        </p>
-    
-        <p>
-            <label>Email</label><br>
-            <input type="email" name="contact_email" value="{{ auth()->user()->email }}" required>
-        </p>
-    
-        <p>
-            <label>Phone</label><br>
-            <input type="text" name="contact_phone" required>
-        </p>
-    
-        <button type="submit">Send Enquiry</button>
-    </form>
-    
-    <hr>
-    
-    <a href="{{ route('buyer.products.index') }}">
-        Back to Products
-    </a>
+            <div class="supplier-card">
 
+                <h2>Supplier Information</h2>
 
+                <div class="supplier-details">
+                    <p>
+                        <strong>Company</strong>
+                        {{ $product->company->company_name }}
+                    </p>
 
-</body>
+                    <p>
+                        <strong>Supplier Name</strong>
+                        {{ $product->company->user->name }}
+                    </p>
 
-</html>
+                    <p>
+                        <strong>Email</strong>
+                        {{ $product->company->email }}
+                    </p>
+
+                    <p>
+                        <strong>Phone</strong>
+                        {{ $product->company->phone ?? 'Not provided' }}
+                    </p>
+
+                    <p>
+                        <strong>Address</strong>
+                        {{ $product->company->address ?? 'Not provided' }}
+                    </p>
+                </div>
+
+                <hr>
+
+                <h2>Send Product Enquiry</h2>
+
+                @if($errors->any())
+                    <div class="error-message">
+                        @foreach($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('buyer.products.enquiry', $product->id) }}">
+
+                    @csrf
+
+                    <label>Quantity</label>
+                    <input type="number" name="quantity" step="0.01" min="0.01" value="{{ old('quantity') }}" required>
+
+                    <label>Unit</label>
+                    <input type="text" name="unit" placeholder="Pieces, Kg, Tons" value="{{ old('unit') }}" required>
+
+                    <label>Message</label>
+                    <textarea name="message" rows="4" placeholder="Describe your requirements..."
+                        required>{{ old('message') }}</textarea>
+
+                    <label>Your Name</label>
+                    <input type="text" name="contact_name" value="{{ old('contact_name', auth()->user()->name) }}" required>
+
+                    <label>Email</label>
+                    <input type="email" name="contact_email" value="{{ old('contact_email', auth()->user()->email) }}"
+                        required>
+
+                    <label>Phone</label>
+                    <input type="text" name="contact_phone" value="{{ old('contact_phone') }}" required>
+
+                    <button type="submit" class="primary-btn enquiry-btn">
+                        Send Enquiry
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <a href="{{ route('buyer.products.index') }}" class="back-link">
+            ← Back to Products
+        </a>
+
+    </div>
+
+@endsection

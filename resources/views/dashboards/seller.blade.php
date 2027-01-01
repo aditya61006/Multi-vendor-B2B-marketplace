@@ -7,6 +7,9 @@
         <a href="{{ route('seller.enquiries.index') }}">
             View Incoming Enquiries
         </a>
+        <a href="{{ route('seller.company.edit') }}">
+            Manage Company Profile
+        </a>
     </p>
     <button type="submit">Logout</button>
 </form>

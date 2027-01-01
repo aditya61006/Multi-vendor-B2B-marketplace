@@ -1,58 +1,95 @@
-<!DOCTYPE html>
-<html>
+@extends('layouts.app')
 
-<head>
-    <title>My Favourites</title>
-</head>
+@section('title', 'My Favourites')
 
-<body>
+@section('content')
 
-    <h1>My Favourite Products</h1>
-    @if(session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
-    @endif
 
-    @forelse($favourites as $favourite)
+    <div class="container favourites-page">
 
-        <div style="border:1px solid #ccc; padding:15px; margin-bottom:15px;">
+        <div class="favourites-heading">
+            <h1>My Favourite Products</h1>
+            <p>Your saved products, all in one place.</p>
+        </div>
 
-            <h3>{{ $favourite->product->name }}</h3>
+        @if(session('success'))
+            <div class="success-message">
+                {{ session('success') }}
+            </div>
+        @endif
 
-            <p>
-                Category: {{ $favourite->product->category->name }}
-            </p>
+        <div class="favourites-grid">
 
-            <p>
-                Supplier: {{ $favourite->product->company->company_name }}
-            </p>
+            @forelse($favourites as $favourite)
 
-            <p>
-                Price:
-                {{ $favourite->product->price ?? 'Negotiable' }}
-            </p>
+                <div class="product-card">
 
-            <a href="{{ route('buyer.products.show', $favourite->product->id) }}">
-                View Product
-            </a>
-            <form method="POST" action="{{ route('buyer.favourites.destroy', $favourite->id) }}">
-                @csrf
-                @method('DELETE')
+                    @if($favourite->product->images->first())
+                        <img src="{{ asset('storage/' . $favourite->product->images->first()->image_path) }}"
+                            alt="{{ $favourite->product->name }}">
+                    @else
+                        <div class="product-placeholder">
+                            No Image Available
+                        </div>
+                    @endif
 
-                <button type="submit">Remove from Favourites</button>
-            </form>
+                    <div class="product-card-content">
+
+                        <h3>{{ $favourite->product->name }}</h3>
+
+                        <p>
+                            Category:
+                            {{ $favourite->product->category->name }}
+                        </p>
+
+                        <p>
+                            Supplier:
+                            {{ $favourite->product->company->company_name }}
+                        </p>
+
+                        <h3 class="product-price">
+                            {{ $favourite->product->price
+                ? '₹' . $favourite->product->price
+                : 'Negotiable' }}
+                        </h3>
+
+                        <a href="{{ route('buyer.products.show', $favourite->product->id) }}" class="primary-btn">
+                            View Product
+                        </a>
+
+                        <form method="POST" action="{{ route('buyer.favourites.destroy', $favourite->id) }}"
+                            onsubmit="return confirm('Remove this product from favourites?')">
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit" class="remove-favourite-btn">
+                                ♥ Remove Favourite
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            @empty
+
+                <div class="empty-favourites">
+                    <h3>No Favourite Products Yet</h3>
+                    <p>You haven't saved any products.</p>
+
+                    <a href="{{ route('buyer.products.index') }}" class="primary-btn">
+                        Explore Products
+                    </a>
+                </div>
+
+            @endforelse
 
         </div>
 
-    @empty
+        <div class="pagination-wrapper">
+            {{ $favourites->links() }}
+        </div>
 
-        <p>You have not added any favourite products yet.</p>
+    </div>
 
-    @endforelse
-
-    {{ $favourites->links() }}
-
-</body>
-
-</html>
+@endsection

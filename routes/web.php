@@ -13,12 +13,45 @@ use App\Http\Controllers\Seller\ProductController;
 use App\Http\Controllers\Buyer\ProductController as BuyerProductController;
 use App\Http\Controllers\Admin\EnquiryController as AdminEnquiryController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Buyer\ProfileController;
+use App\Http\Controllers\Seller\CompanyController;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 
 // Homepage
-Route::get('/', function () {
-    return view('welcome');
+use App\Models\Category;
+use App\Models\Product;
+
+Route::get('/', function (Request $request) {
+    $categories = Category::where('is_active', true)
+        ->whereNull('parent_id')
+        ->get();
+
+    $productsQuery = Product::with(['company', 'images', 'category'])
+        ->where('status', 'active')
+        ->where('is_available', true)
+        ->whereHas('company', function ($query) {
+            $query->where('approval_status', 'approved');
+        });
+
+    if ($request->filled('search')) {
+        $search = $request->search;
+
+        $productsQuery->where(function ($query) use ($search) {
+            $query->where('name', 'like', '%' . $search . '%')
+                ->orWhereHas('category', function ($q) use ($search) {
+                    $q->where('name', 'like', '%' . $search . '%');
+                })
+                ->orWhereHas('company', function ($q) use ($search) {
+                    $q->where('company_name', 'like', '%' . $search . '%');
+                });
+        });
+    }
+
+    $products = $productsQuery->latest()->take(8)->get();
+
+    return view('home', compact('categories', 'products'));
 });
 
 // Guest routes
@@ -151,6 +184,12 @@ Route::middleware(['auth'])->group(function () {
 
         Route::post('/enquiries/{enquiry}/respond', [SellerEnquiryController::class, 'respond'])
             ->name('enquiries.respond');
+
+        Route::get('/company/profile', [CompanyController::class, 'edit'])
+            ->name('company.edit');
+
+        Route::put('/company/profile', [CompanyController::class, 'update'])
+            ->name('company.update');
     });
 
     Route::middleware('role:buyer')->prefix('buyer')->name('buyer.')->group(function () {
@@ -168,5 +207,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/favourites', [FavouriteController::class, 'index'])->name('favourites.index');
 
         Route::delete('/favourites/{favourite}', [FavouriteController::class, 'destroy'])->name('favourites.destroy');
+            
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+
+        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     });
 });
